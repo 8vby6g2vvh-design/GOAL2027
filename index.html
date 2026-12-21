@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Softhour Planner — Cozy 2027 MacBook Workspace</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Fraunces (Editorial Serif) & Inter (Clean UI Sans) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['Fraunces', 'Georgia', 'serif'],
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+          colors: {
+            cream: '#FBF7F0',
+            creamDark: '#F2ECE1',
+            ink: '#1E2942',
+            inkMuted: '#5B677D',
+            softBlue: '#DCEAF6',
+            softBlueDeep: '#4B79A1',
+            rosePastel: '#F6E1E6',
+            sagePastel: '#E3EFE6',
+            peachPastel: '#F9E8D9',
+            lavenderPastel: '#EAE5F7',
+            amberAccent: '#F5B841',
+          },
+          boxShadow: {
+            soft: '0 10px 30px -12px rgba(30, 41, 66, 0.08)',
+            card: '0 2px 10px -2px rgba(30, 41, 66, 0.05)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Custom cozy editorial styling & animations */
+    body {
+      background: linear-gradient(160deg, #FBF7F0 0%, #F4EFE6 55%, #EBF2F8 100%);
+      color: #1E2942;
+      min-height: 100vh;
+    }
+
+    /* Animated water fill inside glass */
+    .water-fill {
+      transition: height 550ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes waveShift {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    .wave-anim {
+      animation: waveShift 4.5s linear infinite;
+    }
+
+    /* Custom subtle scrollbars for MacBook aesthetic */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(30, 41, 66, 0.16);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(30, 41, 66, 0.28);
+    }
+
+    /* Drag over highlight */
+    .drop-active {
+      outline: 2px dashed #4B79A1;
+      outline-offset: -2px;
+      background-color: rgba(220, 234, 246, 0.65) !important;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-amberAccent/30">
+  <!-- App Shell -->
+  <div id="app" class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-6">
+    <!-- Top Editorial Header -->
+    <header class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 bg-white/75 backdrop-blur-md border border-ink/10 rounded-3xl px-6 py-4 shadow-soft">
+      <div class="flex items-center gap-4">
+        <div class="w-11 h-11 rounded-2xl bg-ink text-cream flex items-center justify-center font-serif text-xl font-semibold shadow-card">
+          S
+        </div>
+        <div>
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <h1 id="greetingTitle" class="font-serif text-2xl sm:text-3xl font-semibold tracking-tight text-ink">
+              Good afternoon, SHIKHAR
+            </h1>
+            <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-sagePastel text-ink border border-ink/10">
+              2027 Soft Plan
+            </span>
+          </div>
+          <p id="dateSubtitle" class="text-sm text-inkMuted mt-0.5">
+            Monday, 21 December · Habits, time blocks &amp; gentle brain-dumps
+          </p>
+        </div>
+      </div>
+
+      <!-- Top Actions -->
+      <div class="flex flex-wrap items-center gap-2.5">
+        <button id="pinAppBtn" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-ink text-cream text-sm font-medium hover:bg-ink/90 transition active:scale-[0.99]">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2" />
+          </svg>
+          Pin as Mac App
+        </button>
+
+        <button id="exportJsonBtn" type="button" class="px-3.5 py-2.5 rounded-2xl bg-creamDark text-ink text-sm font-medium border border-ink/10 hover:bg-cream transition">
+          Export JSON
+        </button>
+
+        <button id="resetDemoBtn" type="button" class="px-3.5 py-2.5 rounded-2xl bg-white text-inkMuted text-sm font-medium border border-ink/10 hover:text-ink hover:border-ink/25 transition">
+          Reset Week
+        </button>
+      </div>
+    </header>
+
+    <!-- Toast / Message Box (no alert()) -->
+    <div id="toastBanner" class="hidden fixed bottom-5 right-5 z-50 max-w-sm bg-ink text-cream px-4 py-3 rounded-2xl shadow-xl border border-white/10 text-sm flex items-center justify-between gap-3">
+      <span id="toastText">Saved to LocalStorage</span>
+      <button id="toastClose" type="button" class="text-cream/70 hover:text-cream text-xs font-semibold">✕</button>
+    </div>
+
+    <!-- Pin as Mac App Modal -->
+    <div id="pinModal" class="hidden fixed inset-0 z-50 bg-ink/40 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="bg-cream border border-ink/15 rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <h2 class="font-serif text-2xl font-semibold text-ink">Pin as a MacBook App</h2>
+            <p class="text-sm text-inkMuted mt-1">Keep Softhour Planner one click away in your Dock or Spotlight.</p>
+          </div>
+          <button id="closePinModal" type="button" class="w-8 h-8 rounded-full bg-creamDark text-ink flex items-center justify-center hover:bg-ink/10">✕</button>
+        </div>
+        <div class="space-y-3 text-sm text-ink">
+          <div class="p-3.5 rounded-2xl bg-white border border-ink/10">
+            <p class="font-semibold">Safari (macOS Sonoma / Sequoia)</p>
+            <p class="text-inkMuted mt-0.5">Open this file via a local server or preview, then click <span class="font-medium text-ink">File → Add to Dock</span>.</p>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-white border border-ink/10">
+            <p class="font-semibold">Chrome / Arc / Brave</p>
+            <p class="text-inkMuted mt-0.5">Click the menu <span class="font-medium text-ink">⋮ → Cast, save, and share → Install page as app</span>.</p>
+          </div>
+        </div>
+        <div class="flex justify-end">
+          <button id="donePinModal" type="button" class="px-5 py-2.5 rounded-2xl bg-ink text-cream text-sm font-medium hover:bg-ink/90">Got it</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ROW 1: Hydration Tracker + Quick Brain-Dump Parser -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Hydration Tracker Card (4 cols) -->
+      <div class="lg:col-span-4 bg-white/85 backdrop-blur-xs border border-ink/10 rounded-3xl p-6 shadow-soft flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="text-xs uppercase tracking-wider font-semibold text-softBlueDeep">Hydration</span>
+              <h2 class="font-serif text-2xl font-semibold text-ink">Drink water</h2>
+            </div>
+            <div class="text-right">
+              <span id="waterCountLabel" class="text-lg font-semibold text-ink">7 of 12</span>
+              <p id="waterVolumeLabel" class="text-xs text-inkMuted">1.75L / 3.0L</p>
+            </div>
+          </div>
+
+          <!-- Animated Glass Graphic -->
+          <div class="my-5 rounded-3xl bg-gradient-to-b from-softBlue/70 to-softBlue/30 border border-softBlueDeep/15 p-5 flex items-center justify-center">
+            <div class="relative w-32 h-44 rounded-b-3xl rounded-t-lg border-2 border-ink/25 bg-white/60 overflow-hidden shadow-inner">
+              <!-- Measurement ticks -->
+              <div class="absolute right-1.5 top-4 bottom-4 flex flex-col justify-between z-20 pointer-events-none opacity-45">
+                <span class="w-2.5 h-[1.5px] bg-ink"></span>
+                <span class="w-1.5 h-[1.5px] bg-ink"></span>
+                <span class="w-2.5 h-[1.5px] bg-ink"></span>
+                <span class="w-1.5 h-[1.5px] bg-ink"></span>
+                <span class="w-2.5 h-[1.5px] bg-ink"></span>
+              </div>
+
+              <!-- Ice cubes -->
+              <div id="iceCubes" class="absolute inset-x-4 bottom-5 z-10 flex items-end justify-center gap-1.5 pointer-events-none transition-opacity duration-300">
+                <div class="w-5 h-5 rounded-md bg-white/75 border border-white rotate-6 shadow-xs"></div>
+                <div class="w-5 h-5 rounded-md bg-white/70 border border-white -rotate-12 shadow-xs"></div>
+              </div>
+
+              <!-- Fill Container -->
+              <div id="waterFill" class="water-fill absolute inset-x-0 bottom-0 bg-gradient-to-t from-softBlueDeep/85 to-[#7FB3D5]/80" style="height: 58%;">
+                <!-- SVG Wave Top -->
+                <svg class="wave-anim absolute -top-2.5 left-0 w-[200%] h-4 text-[#9AC6E2]" viewBox="0 0 240 16" preserveAspectRatio="none">
+                  <path fill="currentColor" d="M0,8 C30,0 60,16 90,8 C120,0 150,16 180,8 C210,0 240,16 240,8 L240,16 L0,16 Z"></path>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="space-y-3">
+          <div class="flex items-center gap-2">
+            <button id="minusGlassBtn" type="button" class="w-11 h-11 rounded-2xl bg-creamDark border border-ink/10 text-ink font-semibold hover:bg-ink/10 transition" aria-label="Remove glass">
+              −
+            </button>
+            <button id="pourGlassBtn" type="button" class="flex-1 h-11 rounded-2xl bg-softBlueDeep text-white font-medium hover:bg-ink transition shadow-card flex items-center justify-center gap-2">
+              <span>+ Pour a glass</span>
+              <span class="text-xs opacity-85">(250ml)</span>
+            </button>
+          </div>
+          <div class="flex items-center justify-between text-xs text-inkMuted px-1">
+            <span>Goal preset:</span>
+            <div class="flex items-center gap-1.5">
+              <button type="button" data-goal="8" class="water-goal-btn px-2 py-0.5 rounded-lg border border-ink/10 hover:bg-creamDark">8 (2L)</button>
+              <button type="button" data-goal="12" class="water-goal-btn px-2 py-0.5 rounded-lg border border-ink/10 bg-softBlue/70 text-ink font-medium">12 (3L)</button>
+              <button type="button" data-goal="16" class="water-goal-btn px-2 py-0.5 rounded-lg border border-ink/10 hover:bg-creamDark">16 (4L)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Brain-Dump / Natural Language Parser (8 cols) -->
+      <div class="lg:col-span-8 bg-white/85 backdrop-blur-xs border border-ink/10 rounded-3xl p-6 shadow-soft flex flex-col justify-between space-y-5">
+        <div>
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
+            <div>
+              <span class="text-xs uppercase tracking-wider font-semibold text-[#B4532A]">Quick Capture</span>
+              <h2 class="font-serif text-2xl font-semibold text-ink">What’s on your mind?</h2>
+            </div>
+            <p class="text-xs text-inkMuted">Type naturally — lines file themselves into Calendar, To-do, Money &amp; Habits.</p>
+          </div>
+
+          <textarea id="brainDumpInput" rows="3" placeholder="gym 7am tomorrow, coffee $6, call mom sunday, read 12 pages, buy oat milk" class="w-full rounded-2xl bg-cream border border-ink/15 px-4 py-3 text-sm text-ink placeholder:text-inkMuted/70 focus:outline-none focus:ring-2 focus:ring-softBlueDeep/40"></textarea>
+
+          <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap gap-1.5 text-xs">
+              <button type="button" class="sample-dump px-2.5 py-1 rounded-xl bg-creamDark text-inkMuted hover:text-ink border border-ink/10">
+                + Sample 2027 dump
+              </button>
+              <button type="button" id="clearDumpBtn" class="px-2.5 py-1 rounded-xl text-inkMuted hover:text-ink">
+                Clear
+              </button>
+            </div>
+            <button id="parseDumpBtn" type="button" class="px-5 py-2.5 rounded-2xl bg-ink text-cream text-sm font-medium hover:bg-ink/90 transition">
+              File into cards
+            </button>
+          </div>
+        </div>
+
+        <!-- Parsed 4-Quadrant Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+          <!-- Calendar -->
+          <div class="rounded-2xl bg-softBlue/55 border border-softBlueDeep/15 p-3.5 flex flex-col">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-semibold text-softBlueDeep uppercase tracking-wide">Calendar</span>
+              <span id="calCount" class="text-[11px] px-1.5 py-0.5 rounded-md bg-white/80 text-ink font-medium">0</span>
+            </div>
+            <ul id="parsedCalendar" class="space-y-1.5 text-xs text-ink flex-1 min-h-[76px]"></ul>
+          </div>
+
+          <!-- To-do -->
+          <div class="rounded-2xl bg-rosePastel/75 border border-[#D98BA0]/25 p-3.5 flex flex-col">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-semibold text-[#8C3B52] uppercase tracking-wide">To-do</span>
+              <span id="todoCount" class="text-[11px] px-1.5 py-0.5 rounded-md bg-white/80 text-ink font-medium">0</span>
+            </div>
+            <ul id="parsedTodo" class="space-y-1.5 text-xs text-ink flex-1 min-h-[76px]"></ul>
+          </div>
+
+          <!-- Money -->
+          <div class="rounded-2xl bg-sagePastel/80 border border-[#6E9E7B]/25 p-3.5 flex flex-col">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-semibold text-[#356847] uppercase tracking-wide">Money</span>
+              <span id="moneyTotal" class="text-[11px] px-1.5 py-0.5 rounded-md bg-white/80 text-ink font-medium">$0</span>
+            </div>
+            <ul id="parsedMoney" class="space-y-1.5 text-xs text-ink flex-1 min-h-[76px]"></ul>
+          </div>
+
+          <!-- Habits -->
+          <div class="rounded-2xl bg-peachPastel/85 border border-[#C98A5B]/25 p-3.5 flex flex-col">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-semibold text-[#8A4E22] uppercase tracking-wide">Habits</span>
+              <span id="habitParsedCount" class="text-[11px] px-1.5 py-0.5 rounded-md bg-white/80 text-ink font-medium">0</span>
+            </div>
+            <ul id="parsedHabits" class="space-y-1.5 text-xs text-ink flex-1 min-h-[76px]"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ROW 2: Weekly Time-Block Planner + Backlog & "Things that never make it in" -->
+    <section class="bg-white/85 backdrop-blur-xs border border-ink/10 rounded-3xl p-6 shadow-soft space-y-5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <span class="text-xs uppercase tracking-wider font-semibold text-[#7A5C9E]">Weekly Rhythm</span>
+          <h2 class="font-serif text-2xl font-semibold text-ink">Time-Block Planner</h2>
+          <p class="text-sm text-inkMuted">Drag chips into Mon–Sun slots, or click a chip then click a slot. Move overflow items to the tray below.</p>
+        </div>
+
+        <!-- Backlog Chips -->
+        <div id="backlogChips" class="flex flex-wrap items-center gap-2"></div>
+      </div>
+
+      <!-- 7-Day Grid -->
+      <div class="overflow-x-auto pb-2">
+        <div id="weeklyGrid" class="min-w-[820px] grid grid-cols-8 gap-2.5 text-xs">
+          <!-- Header row injected by JS -->
+        </div>
+      </div>
+
+      <!-- Things That Never Make It In Tray -->
+      <div id="overflowTray" class="rounded-2xl bg-cream border border-dashed border-ink/25 p-4 transition">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-2.5">
+          <div>
+            <h3 class="font-serif text-lg font-semibold text-ink">Things that never make it in</h3>
+            <p class="text-xs text-inkMuted">Drop blocks here when your week fills up — protect what matters first.</p>
+          </div>
+          <span id="overflowCount" class="text-xs font-medium px-2.5 py-1 rounded-full bg-white border border-ink/10 text-inkMuted">0 items</span>
+        </div>
+        <div id="overflowList" class="flex flex-wrap gap-2 min-h-[38px]"></div>
+      </div>
+    </section>
+
+    <!-- ROW 3: Pastel Habits Grid -->
+    <section class="bg-white/85 backdrop-blur-xs border border-ink/10 rounded-3xl p-6 shadow-soft space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <span class="text-xs uppercase tracking-wider font-semibold text-softBlueDeep">Daily Bloom</span>
+          <h2 class="font-serif text-2xl font-semibold text-ink">Habits</h2>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="w-44 h-2.5 rounded-full bg-creamDark overflow-hidden border border-ink/10">
+            <div id="habitsOverallBar" class="h-full bg-ink rounded-full transition-all duration-300" style="width: 0%;"></div>
+          </div>
+          <span id="habitsSummaryLabel" class="text-sm font-medium text-ink">0 of 9 done</span>
+        </div>
+      </div>
+
+      <div id="habitsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+  </div>
+
+  <script>
+    /**
+     * Softhour Cozy Planner — Self-contained MacBook Web App
+     * Persists state in localStorage under STORAGE_KEY.
+     */
+    const STORAGE_KEY = 'softhour_planner_2027_v1';
+
+    const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    const SLOTS = ['Morning', 'Afternoon', 'Evening'];
+
+    const BACKLOG_TEMPLATES = [
+      { id: 'gym', label: 'Gym', duration: '1h', tone: 'bg-rosePastel text-[#7D2E46] border-[#D98BA0]/40' },
+      { id: 'study', label: 'Study / Classes', duration: '2h', tone: 'bg-softBlue text-[#28537A] border-softBlueDeep/30' },
+      { id: 'deepwork', label: 'Deep Work', duration: '3h', tone: 'bg-lavenderPastel text-[#4B367C] border-[#9A82D1]/35' },
+      { id: 'errands', label: 'Errands', duration: '1h', tone: 'bg-peachPastel text-[#7D441B] border-[#C98A5B]/35' },
+      { id: 'rest', label: 'Rest', duration: '2h', tone: 'bg-sagePastel text-[#2E5D3E] border-[#6E9E7B]/35' },
+    ];
+
+    const DEFAULT_HABITS = [
+      { id: 'water', name: 'Drink water', target: '12 glasses', progress: 7, max: 12, tone: 'bg-softBlue/70', accent: '#4B79A1', done: false },
+      { id: 'gym', name: 'Gym / Workout', target: '45 min', progress: 1, max: 1, tone: 'bg-rosePastel/80', accent: '#B04A67', done: true },
+      { id: 'sleep', name: 'Sleep', target: '8 hours', progress: 8, max: 8, tone: 'bg-lavenderPastel/80', accent: '#6B52A3', done: true },
+      { id: 'reading', name: 'Reading', target: '20 pages', progress: 12, max: 20, tone: 'bg-peachPastel/85', accent: '#B5632B', done: false },
+      { id: 'deepwork', name: 'Deep Work', target: '2 hours', progress: 1, max: 2, tone: 'bg-creamDark', accent: '#1E2942', done: false },
+      { id: 'skincare_am', name: 'Skincare AM', target: 'Routine', progress: 1, max: 1, tone: 'bg-sagePastel/80', accent: '#3F7A54', done: true },
+      { id: 'skincare_pm', name: 'Skincare PM', target: 'Routine', progress: 0, max: 1, tone: 'bg-lavenderPastel/65', accent: '#6B52A3', done: false },
+      { id: 'steps', name: 'Steps', target: '8,000 steps', progress: 5400, max: 8000, tone: 'bg-softBlue/55', accent: '#4B79A1', done: false },
+      { id: 'journal', name: 'Journaling', target: '3 lines', progress: 0, max: 1, tone: 'bg-rosePastel/60', accent: '#B04A67', done: false },
+    ];
+
+    const DEFAULT_STATE = {
+      hydration: { glasses: 7, goal: 12 },
+      selectedChipId: 'deepwork',
+      dragPayload: null,
+      blocks: {
+        'Mon-Morning': { templateId: 'gym', label: 'Gym', duration: '1h' },
+        'Mon-Afternoon': { templateId: 'deepwork', label: 'Deep Work', duration: '3h' },
+        'Tue-Morning': { templateId: 'study', label: 'Study / Classes', duration: '2h' },
+        'Wed-Afternoon': { templateId: 'deepwork', label: 'Deep Work', duration: '3h' },
+        'Thu-Evening': { templateId: 'rest', label: 'Rest', duration: '2h' },
+        'Sat-Morning': { templateId: 'errands', label: 'Errands', duration: '1h' },
+      },
+      overflow: [
+        { id: 'ov-1', templateId: 'study', label: 'Study / Classes', duration: '2h' },
+      ],
+      brainDumpText: 'gym 7am tomorrow, coffee $6, call mom sunday, read 12 pages',
+      parsed: {
+        calendar: ['Gym — 7:00 AM tomorrow', 'Call mom — Sunday'],
+        todo: ['Buy oat milk'],
+        money: [{ label: 'Coffee', amount: 6 }],
+        habits: ['Read 12 pages'],
+      },
+      habits: DEFAULT_HABITS,
+    };
+
+    let state = loadState();
+    let toastTimer = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(DEFAULT_STATE),
+          ...parsed,
+          hydration: { ...DEFAULT_STATE.hydration, ...(parsed.hydration || {}) },
+          parsed: { ...DEFAULT_STATE.parsed, ...(parsed.parsed || {}) },
+          habits: Array.isArray(parsed.habits) && parsed.habits.length ? parsed.habits : structuredClone(DEFAULT_HABITS),
+        };
+      } catch (err) {
+        console.warn('Failed to load state from LocalStorage:', err);
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState(showToast = false) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        if (showToast) triggerToast('Saved automatically in your browser');
+      } catch (err) {
+        console.warn('Failed to save state:', err);
+      }
+    }
+
+    function triggerToast(message) {
+      const banner = document.getElementById('toastBanner');
+      const text = document.getElementById('toastText');
+      text.textContent = message;
+      banner.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => banner.classList.add('hidden'), 2400);
+    }
+
+    /* ---------------- HYDRATION ---------------- */
+    function renderHydration() {
+      const { glasses, goal } = state.hydration;
+      const pct = Math.min(100, Math.round((glasses / goal) * 100));
+      const liters = (glasses * 0.25).toFixed(2);
+      const goalLiters = (goal * 0.25).toFixed(1);
+
+      document.getElementById('waterCountLabel').textContent = `${glasses} of ${goal}`;
+      document.getElementById('waterVolumeLabel').textContent = `${liters}L / ${goalLiters}L`;
+      document.getElementById('waterFill').style.height = `${pct}%`;
+      document.getElementById('iceCubes').style.opacity = glasses > 0 ? '1' : '0.25';
+
+      document.querySelectorAll('.water-goal-btn').forEach((btn) => {
+        const g = Number(btn.dataset.goal);
+        const active = g === goal;
+        btn.className = active
+          ? 'water-goal-btn px-2 py-0.5 rounded-lg border border-softBlueDeep/40 bg-softBlue text-ink font-semibold'
+          : 'water-goal-btn px-2 py-0.5 rounded-lg border border-ink/10 hover:bg-creamDark text-inkMuted';
+      });
+
+      // Sync water habit card
+      const waterHabit = state.habits.find((h) => h.id === 'water');
+      if (waterHabit) {
+        waterHabit.max = goal;
+        waterHabit.progress = Math.min(glasses, goal);
+        waterHabit.done = glasses >= goal;
+        waterHabit.target = `${goal} glasses`;
+      }
+    }
+
+    /* ---------------- BRAIN-DUMP PARSER ---------------- */
+    function parseBrainDump(rawText) {
+      const items = rawText
+        .split(/[\n,]+/)
+        .map((s) => s.trim())
+        .filter(Boolean);
+
+      const calendar = [];
+      const todo = [];
+      const money = [];
+      const habits = [];
+
+      items.forEach((item) => {
+        const lower = item.toLowerCase();
+        const moneyMatch = item.match(/\$\s*(\d+(?:\.\d{1,2})?)/);
+        const timeMatch = item.match(/\b(\d{1,2}(?::\d{2})?\s*(?:am|pm))\b/i);
+        const dayMatch = item.match(/\b(today|tomorrow|mon|monday|tue|tuesday|wed|wednesday|thu|thursday|fri|friday|sat|saturday|sun|sunday)\b/i);
+
+        if (moneyMatch) {
+          const amount = parseFloat(moneyMatch[1]);
+          const label = item.replace(moneyMatch[0], '').trim() || 'Expense';
+          money.push({ label: capitalize(label), amount });
+        } else if (/\b(read|pages|gym|workout|run|meditate|water|steps|journal|skincare)\b/i.test(lower) && !timeMatch && !dayMatch) {
+          habits.push(capitalize(item));
+        } else if (timeMatch || dayMatch || /\b(dentist|meeting|call|appointment|class|flight)\b/i.test(lower)) {
+          const parts = [capitalize(item)];
+          calendar.push(parts.join(' '));
+        } else {
+          todo.push(capitalize(item));
+        }
+      });
+
+      return { calendar, todo, money, habits };
+    }
+
+    function capitalize(str) {
+      return str ? str.charAt(0).toUpperCase() + str.slice(1) : str;
+    }
+
+    function renderParsedCards() {
+      const { calendar, todo, money, habits } = state.parsed;
+
+      const renderList = (elId, arr, formatter) => {
+        const el = document.getElementById(elId);
+        if (!arr.length) {
+          el.innerHTML = '<li class="text-inkMuted/70 italic">Nothing filed yet</li>';
+          return;
+        }
+        el.innerHTML = arr.map((x) => `<li class="px-2.5 py-1.5 rounded-xl bg-white/85 border border-ink/5">${escapeHtml(formatter(x))}</li>`).join('');
+      };
+
+      renderList('parsedCalendar', calendar, (x) => x);
+      renderList('parsedTodo', todo, (x) => x);
+      renderList('parsedMoney', money, (x) => `${x.label} · $${x.amount.toFixed(2)}`);
+      renderList('parsedHabits', habits, (x) => x);
+
+      const totalMoney = money.reduce((sum, m) => sum + (Number(m.amount) || 0), 0);
+      document.getElementById('calCount').textContent = calendar.length;
+      document.getElementById('todoCount').textContent = todo.length;
+      document.getElementById('moneyTotal').textContent = `$${totalMoney.toFixed(0)}`;
+      document.getElementById('habitParsedCount').textContent = habits.length;
+    }
+
+    /* ---------------- WEEKLY TIME-BLOCK PLANNER ---------------- */
+    function getTemplateTone(templateId) {
+      const found = BACKLOG_TEMPLATES.find((t) => t.id === templateId);
+      return found ? found.tone : 'bg-creamDark text-ink border-ink/15';
+    }
+
+    function renderBacklogChips() {
+      const container = document.getElementById('backlogChips');
+      container.innerHTML = BACKLOG_TEMPLATES.map((chip) => {
+        const isSelected = state.selectedChipId === chip.id;
+        return `
+          <button
+            type="button"
+            draggable="true"
+            data-chip-id="${chip.id}"
+            class="backlog-chip px-3 py-1.5 rounded-2xl border text-xs font-medium cursor-grab active:cursor-grabbing transition ${chip.tone} ${isSelected ? 'ring-2 ring-ink ring-offset-1' : 'opacity-95 hover:opacity-100'}"
+          >
+            ${escapeHtml(chip.label)} <span class="opacity-70">· ${chip.duration}</span>
+          </button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.backlog-chip').forEach((el) => {
+        el.addEventListener('click', () => {
+          state.selectedChipId = el.dataset.chipId;
+          saveState();
+          renderBacklogChips();
+          triggerToast(`Selected "${el.textContent.trim()}" — click any time slot`);
+        });
+        el.addEventListener('dragstart', (e) => {
+          const tpl = BACKLOG_TEMPLATES.find((t) => t.id === el.dataset.chipId);
+          state.dragPayload = { source: 'backlog', templateId: tpl.id, label: tpl.label, duration: tpl.duration };
+          e.dataTransfer.setData('text/plain', tpl.id);
+        });
+      });
+    }
+
+    function renderWeeklyGrid() {
+      const grid = document.getElementById('weeklyGrid');
+      let html = '<div class="p-2 font-semibold text-inkMuted">Slot</div>';
+      DAYS.forEach((day) => {
+        html += `<div class="p-2 text-center font-semibold text-ink bg-cream rounded-xl border border-ink/10">${day}</div>`;
+      });
+
+      SLOTS.forEach((slot) => {
+        html += `<div class="p-2 flex items-center font-medium text-inkMuted">${slot}</div>`;
+        DAYS.forEach((day) => {
+          const key = `${day}-${slot}`;
+          const block = state.blocks[key];
+          html += `
+            <div
+              data-slot-key="${key}"
+              class="time-slot min-h-[78px] rounded-2xl border border-ink/10 bg-cream/65 p-2 flex flex-col justify-between transition hover:border-softBlueDeep/50"
+            >
+              ${
+                block
+                  ? `
+                    <div
+                      draggable="true"
+                      data-block-key="${key}"
+                      class="placed-block rounded-xl border px-2.5 py-1.5 cursor-grab active:cursor-grabbing ${getTemplateTone(block.templateId)}"
+                    >
+                      <div class="flex items-center justify-between gap-1">
+                        <span class="font-semibold truncate">${escapeHtml(block.label)}</span>
+                        <button type="button" data-remove-key="${key}" class="text-[11px] opacity-65 hover:opacity-100" title="Remove">✕</button>
+                      </div>
+                      <span class="text-[10px] opacity-75">${escapeHtml(block.duration)}</span>
+                    </div>
+                  `
+                  : `<span class="text-[11px] text-inkMuted/50 m-auto">Drop or click</span>`
+              }
+            </div>
+          `;
+        });
+      });
+
+      grid.innerHTML = html;
+
+      // Slot click & drag events
+      grid.querySelectorAll('.time-slot').forEach((slotEl) => {
+        const key = slotEl.dataset.slotKey;
+
+        slotEl.addEventListener('click', (e) => {
+          if (e.target.closest('[data-remove-key]') || e.target.closest('.placed-block')) return;
+          const tpl = BACKLOG_TEMPLATES.find((t) => t.id === state.selectedChipId) || BACKLOG_TEMPLATES[0];
+          state.blocks[key] = { templateId: tpl.id, label: tpl.label, duration: tpl.duration };
+          saveState(true);
+          renderWeeklyGrid();
+        });
+
+        slotEl.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          slotEl.classList.add('drop-active');
+        });
+        slotEl.addEventListener('dragleave', () => slotEl.classList.remove('drop-active'));
+        slotEl.addEventListener('drop', (e) => {
+          e.preventDefault();
+          slotEl.classList.remove('drop-active');
+          const payload = state.dragPayload;
+          if (!payload) return;
+
+          if (payload.source === 'slot' && payload.fromKey) {
+            const moving = state.blocks[payload.fromKey];
+            if (moving && payload.fromKey !== key) {
+              const targetExisting = state.blocks[key];
+              state.blocks[key] = moving;
+              if (targetExisting) {
+                state.blocks[payload.fromKey] = targetExisting;
+              } else {
+                delete state.blocks[payload.fromKey];
+              }
+            }
+          } else if (payload.source === 'overflow') {
+            const idx = state.overflow.findIndex((item) => item.id === payload.itemId);
+            if (idx !== -1) {
+              const [moved] = state.overflow.splice(idx, 1);
+              if (state.blocks[key]) state.overflow.push(state.blocks[key]);
+              state.blocks[key] = { templateId: moved.templateId, label: moved.label, duration: moved.duration };
+            }
+          } else {
+            state.blocks[key] = { templateId: payload.templateId, label: payload.label, duration: payload.duration };
+          }
+
+          state.dragPayload = null;
+          saveState(true);
+          renderAllPlanner();
+        });
+      });
+
+      grid.querySelectorAll('.placed-block').forEach((blockEl) => {
+        const key = blockEl.dataset.blockKey;
+        blockEl.addEventListener('dragstart', (e) => {
+          const block = state.blocks[key];
+          state.dragPayload = { source: 'slot', fromKey: key, ...block };
+          e.dataTransfer.setData('text/plain', key);
+        });
+      });
+
+      grid.querySelectorAll('[data-remove-key]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          delete state.blocks[btn.dataset.removeKey];
+          saveState(true);
+          renderWeeklyGrid();
+        });
+      });
+    }
+
+    function renderOverflowTray() {
+      const list = document.getElementById('overflowList');
+      const count = document.getElementById('overflowCount');
+      count.textContent = `${state.overflow.length} ${state.overflow.length === 1 ? 'item' : 'items'}`;
+
+      if (!state.overflow.length) {
+        list.innerHTML = '<span class="text-xs text-inkMuted/70 italic">No overflow items right now.</span>';
+      } else {
+        list.innerHTML = state.overflow.map((item) => `
+          <div
+            draggable="true"
+            data-overflow-id="${item.id}"
+            class="overflow-chip inline-flex items-center gap-2 px-3 py-1.5 rounded-2xl border text-xs font-medium cursor-grab ${getTemplateTone(item.templateId)}"
+          >
+            <span>${escapeHtml(item.label)} · ${escapeHtml(item.duration)}</span>
+            <button type="button" data-del-overflow="${item.id}" class="opacity-65 hover:opacity-100">✕</button>
+          </div>
+        `).join('');
+      }
+
+      list.querySelectorAll('.overflow-chip').forEach((el) => {
+        el.addEventListener('dragstart', () => {
+          const item = state.overflow.find((x) => x.id === el.dataset.overflowId);
+          state.dragPayload = { source: 'overflow', itemId: item.id, ...item };
+        });
+      });
+
+      list.querySelectorAll('[data-del-overflow]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.overflow = state.overflow.filter((x) => x.id !== btn.dataset.delOverflow);
+          saveState(true);
+          renderOverflowTray();
+        });
+      });
+
+      const tray = document.getElementById('overflowTray');
+      tray.ondragover = (e) => { e.preventDefault(); tray.classList.add('drop-active'); };
+      tray.ondragleave = () => tray.classList.remove('drop-active');
+      tray.ondrop = (e) => {
+        e.preventDefault();
+        tray.classList.remove('drop-active');
+        const payload = state.dragPayload;
+        if (!payload) return;
+
+        if (payload.source === 'slot' && payload.fromKey) {
+          const block = state.blocks[payload.fromKey];
+          if (block) {
+            state.overflow.push({ id: `ov-${Date.now()}`, ...block });
+            delete state.blocks[payload.fromKey];
+          }
+        } else if (payload.source === 'backlog') {
+          state.overflow.push({ id: `ov-${Date.now()}`, templateId: payload.templateId, label: payload.label, duration: payload.duration });
+        }
+
+        state.dragPayload = null;
+        saveState(true);
+        renderAllPlanner();
+      };
+    }
+
+    function renderAllPlanner() {
+      renderBacklogChips();
+      renderWeeklyGrid();
+      renderOverflowTray();
+    }
+
+    /* ---------------- HABITS GRID ---------------- */
+    function renderHabits() {
+      const grid = document.getElementById('habitsGrid');
+      const doneCount = state.habits.filter((h) => h.done).length;
+      const total = state.habits.length;
+      const pct = total ? Math.round((doneCount / total) * 100) : 0;
+
+      document.getElementById('habitsSummaryLabel').textContent = `${doneCount} of ${total} done`;
+      document.getElementById('habitsOverallBar').style.width = `${pct}%`;
+
+      grid.innerHTML = state.habits.map((h) => {
+        const ratio = Math.min(100, Math.round((h.progress / h.max) * 100));
+        return `
+          <div class="rounded-2xl border border-ink/10 p-4 ${h.tone} flex flex-col justify-between gap-3 transition hover:shadow-card">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h3 class="font-semibold text-sm text-ink">${escapeHtml(h.name)}</h3>
+                <p class="text-xs text-inkMuted mt-0.5">${escapeHtml(h.target)} · ${h.progress}/${h.max}</p>
+              </div>
+              <button
+                type="button"
+                data-toggle-habit="${h.id}"
+                class="w-7 h-7 rounded-xl border flex items-center justify-center text-xs font-bold transition ${h.done ? 'bg-ink text-cream border-ink' : 'bg-white/80 text-ink border-ink/20 hover:bg-white'}"
+                aria-label="Toggle ${escapeHtml(h.name)}"
+              >
+                ${h.done ? '✓' : ''}
+              </button>
+            </div>
+
+            <div class="space-y-2">
+              <div class="w-full h-2 rounded-full bg-white/75 overflow-hidden">
+                <div class="h-full rounded-full transition-all duration-300" style="width: ${ratio}%; background-color: ${h.accent};"></div>
+              </div>
+              <div class="flex items-center justify-between text-[11px] text-inkMuted">
+                <span>${ratio}%</span>
+                <button type="button" data-step-habit="${h.id}" class="font-medium text-ink hover:underline">
+                  + Log step
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('[data-toggle-habit]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const habit = state.habits.find((h) => h.id === btn.dataset.toggleHabit);
+          if (!habit) return;
+          habit.done = !habit.done;
+          habit.progress = habit.done ? habit.max : 0;
+          if (habit.id === 'water') state.hydration.glasses = habit.progress;
+          saveState(true);
+          renderHydration();
+          renderHabits();
+        });
+      });
+
+      grid.querySelectorAll('[data-step-habit]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const habit = state.habits.find((h) => h.id === btn.dataset.stepHabit);
+          if (!habit) return;
+          const step = habit.max >= 1000 ? 1000 : 1;
+          habit.progress = Math.min(habit.max, habit.progress + step);
+          habit.done = habit.progress >= habit.max;
+          if (habit.id === 'water') state.hydration.glasses = habit.progress;
+          saveState(true);
+          renderHydration();
+          renderHabits();
+        });
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    /* ---------------- EVENT WIRING ---------------- */
+    function initEvents() {
+      document.getElementById('pourGlassBtn').addEventListener('click', () => {
+        state.hydration.glasses = Math.min(state.hydration.goal, state.hydration.glasses + 1);
+        saveState(true);
+        renderHydration();
+        renderHabits();
+      });
+
+      document.getElementById('minusGlassBtn').addEventListener('click', () => {
+        state.hydration.glasses = Math.max(0, state.hydration.glasses - 1);
+        saveState(true);
+        renderHydration();
+        renderHabits();
+      });
+
+      document.querySelectorAll('.water-goal-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.hydration.goal = Number(btn.dataset.goal);
+          state.hydration.glasses = Math.min(state.hydration.glasses, state.hydration.goal);
+          saveState(true);
+          renderHydration();
+          renderHabits();
+        });
+      });
+
+      const dumpInput = document.getElementById('brainDumpInput');
+      dumpInput.value = state.brainDumpText;
+
+      document.getElementById('parseDumpBtn').addEventListener('click', () => {
+        state.brainDumpText = dumpInput.value;
+        state.parsed = parseBrainDump(dumpInput.value);
+        saveState(true);
+        renderParsedCards();
+      });
+
+      document.querySelector('.sample-dump').addEventListener('click', () => {
+        dumpInput.value = 'gym 7am tomorrow, coffee $6, call mom sunday, read 12 pages, dentist friday 2pm, groceries $34';
+        state.brainDumpText = dumpInput.value;
+        state.parsed = parseBrainDump(dumpInput.value);
+        saveState(true);
+        renderParsedCards();
+      });
+
+      document.getElementById('clearDumpBtn').addEventListener('click', () => {
+        dumpInput.value = '';
+        state.brainDumpText = '';
+        state.parsed = { calendar: [], todo: [], money: [], habits: [] };
+        saveState(true);
+        renderParsedCards();
+      });
+
+      // Pin as Mac App Modal
+      const pinModal = document.getElementById('pinModal');
+      document.getElementById('pinAppBtn').addEventListener('click', () => pinModal.classList.remove('hidden'));
+      document.getElementById('closePinModal').addEventListener('click', () => pinModal.classList.add('hidden'));
+      document.getElementById('donePinModal').addEventListener('click', () => pinModal.classList.add('hidden'));
+
+      // Export JSON
+      document.getElementById('exportJsonBtn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'softhour-planner-2027.json';
+        a.click();
+        URL.revokeObjectURL(url);
+        triggerToast('Exported softhour-planner-2027.json');
+      });
+
+      // Reset Demo
+      document.getElementById('resetDemoBtn').addEventListener('click', () => {
+        state = structuredClone(DEFAULT_STATE);
+        dumpInput.value = state.brainDumpText;
+        saveState(true);
+        renderHydration();
+        renderParsedCards();
+        renderAllPlanner();
+        renderHabits();
+      });
+
+      document.getElementById('toastClose').addEventListener('click', () => {
+        document.getElementById('toastBanner').classList.add('hidden');
+      });
+    }
+
+    // Boot
+    window.addEventListener('DOMContentLoaded', () => {
+      initEvents();
+      renderHydration();
+      renderParsedCards();
+      renderAllPlanner();
+      renderHabits();
+    });
+  </script>
+</body>
+</html>
