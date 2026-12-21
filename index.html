@@ -42,14 +42,12 @@
   </script>
 
   <style>
-    /* Custom cozy editorial styling & animations */
     body {
       background: linear-gradient(160deg, #FBF7F0 0%, #F4EFE6 55%, #EBF2F8 100%);
       color: #1E2942;
       min-height: 100vh;
     }
 
-    /* Animated water fill inside glass */
     .water-fill {
       transition: height 550ms cubic-bezier(0.22, 1, 0.36, 1);
     }
@@ -63,7 +61,6 @@
       animation: waveShift 4.5s linear infinite;
     }
 
-    /* Custom subtle scrollbars for MacBook aesthetic */
     ::-webkit-scrollbar {
       width: 8px;
       height: 8px;
@@ -79,7 +76,6 @@
       background: rgba(30, 41, 66, 0.28);
     }
 
-    /* Drag over highlight */
     .drop-active {
       outline: 2px dashed #4B79A1;
       outline-offset: -2px;
@@ -88,7 +84,6 @@
   </style>
 </head>
 <body class="font-sans antialiased selection:bg-amberAccent/30">
-  <!-- App Shell -->
   <div id="app" class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-6">
     <!-- Top Editorial Header -->
     <header class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 bg-white/75 backdrop-blur-md border border-ink/10 rounded-3xl px-6 py-4 shadow-soft">
@@ -103,6 +98,9 @@
             </h1>
             <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-sagePastel text-ink border border-ink/10">
               2027 Soft Plan
+            </span>
+            <span id="syncStatusBadge" class="text-xs font-medium px-2.5 py-1 rounded-full bg-softBlue/70 text-ink border border-softBlueDeep/20">
+              Syncing…
             </span>
           </div>
           <p id="dateSubtitle" class="text-sm text-inkMuted mt-0.5">
@@ -130,13 +128,13 @@
       </div>
     </header>
 
-    <!-- Toast / Message Box (no alert()) -->
+    <!-- Toast -->
     <div id="toastBanner" class="hidden fixed bottom-5 right-5 z-50 max-w-sm bg-ink text-cream px-4 py-3 rounded-2xl shadow-xl border border-white/10 text-sm flex items-center justify-between gap-3">
-      <span id="toastText">Saved to LocalStorage</span>
+      <span id="toastText">Synced to Cloud</span>
       <button id="toastClose" type="button" class="text-cream/70 hover:text-cream text-xs font-semibold">✕</button>
     </div>
 
-    <!-- Pin as Mac App Modal -->
+    <!-- Pin Modal -->
     <div id="pinModal" class="hidden fixed inset-0 z-50 bg-ink/40 backdrop-blur-xs flex items-center justify-center p-4">
       <div class="bg-cream border border-ink/15 rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4">
         <div class="flex items-start justify-between gap-3">
@@ -148,12 +146,12 @@
         </div>
         <div class="space-y-3 text-sm text-ink">
           <div class="p-3.5 rounded-2xl bg-white border border-ink/10">
-            <p class="font-semibold">Safari (macOS Sonoma / Sequoia)</p>
-            <p class="text-inkMuted mt-0.5">Open this file via a local server or preview, then click <span class="font-medium text-ink">File → Add to Dock</span>.</p>
+            <p class="font-semibold">Safari (macOS)</p>
+            <p class="text-inkMuted mt-0.5">Click <span class="font-medium text-ink">File → Add to Dock…</span>.</p>
           </div>
           <div class="p-3.5 rounded-2xl bg-white border border-ink/10">
-            <p class="font-semibold">Chrome / Arc / Brave</p>
-            <p class="text-inkMuted mt-0.5">Click the menu <span class="font-medium text-ink">⋮ → Cast, save, and share → Install page as app</span>.</p>
+            <p class="font-semibold">iPhone Safari</p>
+            <p class="text-inkMuted mt-0.5">Tap <span class="font-medium text-ink">Share → Add to Home Screen</span>.</p>
           </div>
         </div>
         <div class="flex justify-end">
@@ -164,7 +162,6 @@
 
     <!-- ROW 1: Hydration Tracker + Quick Brain-Dump Parser -->
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-      <!-- Hydration Tracker Card (4 cols) -->
       <div class="lg:col-span-4 bg-white/85 backdrop-blur-xs border border-ink/10 rounded-3xl p-6 shadow-soft flex flex-col justify-between">
         <div>
           <div class="flex items-center justify-between gap-2">
@@ -178,10 +175,8 @@
             </div>
           </div>
 
-          <!-- Animated Glass Graphic -->
           <div class="my-5 rounded-3xl bg-gradient-to-b from-softBlue/70 to-softBlue/30 border border-softBlueDeep/15 p-5 flex items-center justify-center">
             <div class="relative w-32 h-44 rounded-b-3xl rounded-t-lg border-2 border-ink/25 bg-white/60 overflow-hidden shadow-inner">
-              <!-- Measurement ticks -->
               <div class="absolute right-1.5 top-4 bottom-4 flex flex-col justify-between z-20 pointer-events-none opacity-45">
                 <span class="w-2.5 h-[1.5px] bg-ink"></span>
                 <span class="w-1.5 h-[1.5px] bg-ink"></span>
@@ -190,15 +185,12 @@
                 <span class="w-2.5 h-[1.5px] bg-ink"></span>
               </div>
 
-              <!-- Ice cubes -->
               <div id="iceCubes" class="absolute inset-x-4 bottom-5 z-10 flex items-end justify-center gap-1.5 pointer-events-none transition-opacity duration-300">
                 <div class="w-5 h-5 rounded-md bg-white/75 border border-white rotate-6 shadow-xs"></div>
                 <div class="w-5 h-5 rounded-md bg-white/70 border border-white -rotate-12 shadow-xs"></div>
               </div>
 
-              <!-- Fill Container -->
               <div id="waterFill" class="water-fill absolute inset-x-0 bottom-0 bg-gradient-to-t from-softBlueDeep/85 to-[#7FB3D5]/80" style="height: 58%;">
-                <!-- SVG Wave Top -->
                 <svg class="wave-anim absolute -top-2.5 left-0 w-[200%] h-4 text-[#9AC6E2]" viewBox="0 0 240 16" preserveAspectRatio="none">
                   <path fill="currentColor" d="M0,8 C30,0 60,16 90,8 C120,0 150,16 180,8 C210,0 240,16 240,8 L240,16 L0,16 Z"></path>
                 </svg>
@@ -207,7 +199,6 @@
           </div>
         </div>
 
-        <!-- Controls -->
         <div class="space-y-3">
           <div class="flex items-center gap-2">
             <button id="minusGlassBtn" type="button" class="w-11 h-11 rounded-2xl bg-creamDark border border-ink/10 text-ink font-semibold hover:bg-ink/10 transition" aria-label="Remove glass">
@@ -229,7 +220,6 @@
         </div>
       </div>
 
-      <!-- Quick Brain-Dump / Natural Language Parser (8 cols) -->
       <div class="lg:col-span-8 bg-white/85 backdrop-blur-xs border border-ink/10 rounded-3xl p-6 shadow-soft flex flex-col justify-between space-y-5">
         <div>
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
@@ -257,9 +247,7 @@
           </div>
         </div>
 
-        <!-- Parsed 4-Quadrant Cards -->
         <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
-          <!-- Calendar -->
           <div class="rounded-2xl bg-softBlue/55 border border-softBlueDeep/15 p-3.5 flex flex-col">
             <div class="flex items-center justify-between mb-2">
               <span class="text-xs font-semibold text-softBlueDeep uppercase tracking-wide">Calendar</span>
@@ -268,7 +256,6 @@
             <ul id="parsedCalendar" class="space-y-1.5 text-xs text-ink flex-1 min-h-[76px]"></ul>
           </div>
 
-          <!-- To-do -->
           <div class="rounded-2xl bg-rosePastel/75 border border-[#D98BA0]/25 p-3.5 flex flex-col">
             <div class="flex items-center justify-between mb-2">
               <span class="text-xs font-semibold text-[#8C3B52] uppercase tracking-wide">To-do</span>
@@ -277,7 +264,6 @@
             <ul id="parsedTodo" class="space-y-1.5 text-xs text-ink flex-1 min-h-[76px]"></ul>
           </div>
 
-          <!-- Money -->
           <div class="rounded-2xl bg-sagePastel/80 border border-[#6E9E7B]/25 p-3.5 flex flex-col">
             <div class="flex items-center justify-between mb-2">
               <span class="text-xs font-semibold text-[#356847] uppercase tracking-wide">Money</span>
@@ -286,7 +272,6 @@
             <ul id="parsedMoney" class="space-y-1.5 text-xs text-ink flex-1 min-h-[76px]"></ul>
           </div>
 
-          <!-- Habits -->
           <div class="rounded-2xl bg-peachPastel/85 border border-[#C98A5B]/25 p-3.5 flex flex-col">
             <div class="flex items-center justify-between mb-2">
               <span class="text-xs font-semibold text-[#8A4E22] uppercase tracking-wide">Habits</span>
@@ -298,7 +283,7 @@
       </div>
     </section>
 
-    <!-- ROW 2: Weekly Time-Block Planner + Backlog & "Things that never make it in" -->
+    <!-- ROW 2: Weekly Time-Block Planner -->
     <section class="bg-white/85 backdrop-blur-xs border border-ink/10 rounded-3xl p-6 shadow-soft space-y-5">
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div>
@@ -307,18 +292,13 @@
           <p class="text-sm text-inkMuted">Drag chips into Mon–Sun slots, or click a chip then click a slot. Move overflow items to the tray below.</p>
         </div>
 
-        <!-- Backlog Chips -->
         <div id="backlogChips" class="flex flex-wrap items-center gap-2"></div>
       </div>
 
-      <!-- 7-Day Grid -->
       <div class="overflow-x-auto pb-2">
-        <div id="weeklyGrid" class="min-w-[820px] grid grid-cols-8 gap-2.5 text-xs">
-          <!-- Header row injected by JS -->
-        </div>
+        <div id="weeklyGrid" class="min-w-[820px] grid grid-cols-8 gap-2.5 text-xs"></div>
       </div>
 
-      <!-- Things That Never Make It In Tray -->
       <div id="overflowTray" class="rounded-2xl bg-cream border border-dashed border-ink/25 p-4 transition">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-2.5">
           <div>
@@ -350,12 +330,31 @@
     </section>
   </div>
 
-  <script>
-    /**
-     * Softhour Cozy Planner — Self-contained MacBook Web App
-     * Persists state in localStorage under STORAGE_KEY.
-     */
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      onSnapshot,
+      serverTimestamp,
+    } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+
     const STORAGE_KEY = 'softhour_planner_2027_v1';
+    const CLIENT_ID = `dev-${Math.random().toString(36).slice(2, 10)}`;
+
+    const firebaseConfig = {
+      apiKey: 'AIzaSyC7ca3N8AhLbe50KUOEftoVkSckotjsDrc',
+      authDomain: 'goal2027-17d6f.firebaseapp.com',
+      projectId: 'goal2027-17d6f',
+      storageBucket: 'goal2027-17d6f.firebasestorage.app',
+      messagingSenderId: '520291876960',
+      appId: '1:520291876960:web:2489eb60cddf5727d20305',
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const plannerDocRef = doc(db, 'softhour_planners', 'shikhar_goal2027');
 
     const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     const SLOTS = ['Morning', 'Afternoon', 'Evening'];
@@ -383,7 +382,6 @@
     const DEFAULT_STATE = {
       hydration: { glasses: 7, goal: 12 },
       selectedChipId: 'deepwork',
-      dragPayload: null,
       blocks: {
         'Mon-Morning': { templateId: 'gym', label: 'Gym', duration: '1h' },
         'Mon-Afternoon': { templateId: 'deepwork', label: 'Deep Work', duration: '3h' },
@@ -405,34 +403,44 @@
       habits: DEFAULT_HABITS,
     };
 
-    let state = loadState();
-    let toastTimer = null;
+    function normalizeState(raw) {
+      const base = structuredClone(DEFAULT_STATE);
+      if (!raw || typeof raw !== 'object') return base;
+      return {
+        ...base,
+        ...raw,
+        hydration: { ...base.hydration, ...(raw.hydration || {}) },
+        blocks: raw.blocks && typeof raw.blocks === 'object' ? raw.blocks : base.blocks,
+        overflow: Array.isArray(raw.overflow) ? raw.overflow : base.overflow,
+        parsed: { ...base.parsed, ...(raw.parsed || {}) },
+        habits: Array.isArray(raw.habits) && raw.habits.length ? raw.habits : base.habits,
+      };
+    }
 
-    function loadState() {
+    let state = loadLocalState();
+    let dragPayload = null;
+    let toastTimer = null;
+    let suppressNextRemote = false;
+
+    function loadLocalState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return structuredClone(DEFAULT_STATE);
-        const parsed = JSON.parse(raw);
-        return {
-          ...structuredClone(DEFAULT_STATE),
-          ...parsed,
-          hydration: { ...DEFAULT_STATE.hydration, ...(parsed.hydration || {}) },
-          parsed: { ...DEFAULT_STATE.parsed, ...(parsed.parsed || {}) },
-          habits: Array.isArray(parsed.habits) && parsed.habits.length ? parsed.habits : structuredClone(DEFAULT_HABITS),
-        };
-      } catch (err) {
-        console.warn('Failed to load state from LocalStorage:', err);
+        return normalizeState(raw ? JSON.parse(raw) : null);
+      } catch {
         return structuredClone(DEFAULT_STATE);
       }
     }
 
-    function saveState(showToast = false) {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        if (showToast) triggerToast('Saved automatically in your browser');
-      } catch (err) {
-        console.warn('Failed to save state:', err);
-      }
+    function setSyncBadge(label, tone = 'live') {
+      const el = document.getElementById('syncStatusBadge');
+      if (!el) return;
+      el.textContent = label;
+      el.className =
+        tone === 'live'
+          ? 'text-xs font-medium px-2.5 py-1 rounded-full bg-sagePastel text-ink border border-[#6E9E7B]/30'
+          : tone === 'offline'
+            ? 'text-xs font-medium px-2.5 py-1 rounded-full bg-peachPastel text-ink border border-[#C98A5B]/30'
+            : 'text-xs font-medium px-2.5 py-1 rounded-full bg-softBlue/70 text-ink border border-softBlueDeep/20';
     }
 
     function triggerToast(message) {
@@ -442,6 +450,46 @@
       banner.classList.remove('hidden');
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => banner.classList.add('hidden'), 2400);
+    }
+
+    async function persistState(showToast = false) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.warn('LocalStorage save failed:', err);
+      }
+
+      suppressNextRemote = true;
+      setSyncBadge('Saving…', 'syncing');
+      try {
+        await setDoc(
+          plannerDocRef,
+          {
+            state,
+            updatedBy: CLIENT_ID,
+            updatedAt: serverTimestamp(),
+          },
+          { merge: true }
+        );
+        setSyncBadge('Live Sync', 'live');
+        if (showToast) triggerToast('Synced to Firebase');
+      } catch (err) {
+        console.warn('Firestore write failed:', err);
+        suppressNextRemote = false;
+        setSyncBadge('Offline Cache', 'offline');
+        if (showToast) triggerToast('Saved locally (offline)');
+      }
+    }
+
+    function renderAll() {
+      renderHydration();
+      renderParsedCards();
+      renderAllPlanner();
+      renderHabits();
+      const dumpInput = document.getElementById('brainDumpInput');
+      if (dumpInput && document.activeElement !== dumpInput) {
+        dumpInput.value = state.brainDumpText || '';
+      }
     }
 
     /* ---------------- HYDRATION ---------------- */
@@ -464,7 +512,6 @@
           : 'water-goal-btn px-2 py-0.5 rounded-lg border border-ink/10 hover:bg-creamDark text-inkMuted';
       });
 
-      // Sync water habit card
       const waterHabit = state.habits.find((h) => h.id === 'water');
       if (waterHabit) {
         waterHabit.max = goal;
@@ -499,8 +546,7 @@
         } else if (/\b(read|pages|gym|workout|run|meditate|water|steps|journal|skincare)\b/i.test(lower) && !timeMatch && !dayMatch) {
           habits.push(capitalize(item));
         } else if (timeMatch || dayMatch || /\b(dentist|meeting|call|appointment|class|flight)\b/i.test(lower)) {
-          const parts = [capitalize(item)];
-          calendar.push(parts.join(' '));
+          calendar.push(capitalize(item));
         } else {
           todo.push(capitalize(item));
         }
@@ -527,7 +573,7 @@
 
       renderList('parsedCalendar', calendar, (x) => x);
       renderList('parsedTodo', todo, (x) => x);
-      renderList('parsedMoney', money, (x) => `${x.label} · $${x.amount.toFixed(2)}`);
+      renderList('parsedMoney', money, (x) => `${x.label} · $${Number(x.amount || 0).toFixed(2)}`);
       renderList('parsedHabits', habits, (x) => x);
 
       const totalMoney = money.reduce((sum, m) => sum + (Number(m.amount) || 0), 0);
@@ -562,13 +608,13 @@
       container.querySelectorAll('.backlog-chip').forEach((el) => {
         el.addEventListener('click', () => {
           state.selectedChipId = el.dataset.chipId;
-          saveState();
+          persistState(false);
           renderBacklogChips();
           triggerToast(`Selected "${el.textContent.trim()}" — click any time slot`);
         });
         el.addEventListener('dragstart', (e) => {
           const tpl = BACKLOG_TEMPLATES.find((t) => t.id === el.dataset.chipId);
-          state.dragPayload = { source: 'backlog', templateId: tpl.id, label: tpl.label, duration: tpl.duration };
+          dragPayload = { source: 'backlog', templateId: tpl.id, label: tpl.label, duration: tpl.duration };
           e.dataTransfer.setData('text/plain', tpl.id);
         });
       });
@@ -615,7 +661,6 @@
 
       grid.innerHTML = html;
 
-      // Slot click & drag events
       grid.querySelectorAll('.time-slot').forEach((slotEl) => {
         const key = slotEl.dataset.slotKey;
 
@@ -623,8 +668,8 @@
           if (e.target.closest('[data-remove-key]') || e.target.closest('.placed-block')) return;
           const tpl = BACKLOG_TEMPLATES.find((t) => t.id === state.selectedChipId) || BACKLOG_TEMPLATES[0];
           state.blocks[key] = { templateId: tpl.id, label: tpl.label, duration: tpl.duration };
-          saveState(true);
           renderWeeklyGrid();
+          persistState(true);
         });
 
         slotEl.addEventListener('dragover', (e) => {
@@ -635,34 +680,33 @@
         slotEl.addEventListener('drop', (e) => {
           e.preventDefault();
           slotEl.classList.remove('drop-active');
-          const payload = state.dragPayload;
-          if (!payload) return;
+          if (!dragPayload) return;
 
-          if (payload.source === 'slot' && payload.fromKey) {
-            const moving = state.blocks[payload.fromKey];
-            if (moving && payload.fromKey !== key) {
+          if (dragPayload.source === 'slot' && dragPayload.fromKey) {
+            const moving = state.blocks[dragPayload.fromKey];
+            if (moving && dragPayload.fromKey !== key) {
               const targetExisting = state.blocks[key];
               state.blocks[key] = moving;
               if (targetExisting) {
-                state.blocks[payload.fromKey] = targetExisting;
+                state.blocks[dragPayload.fromKey] = targetExisting;
               } else {
-                delete state.blocks[payload.fromKey];
+                delete state.blocks[dragPayload.fromKey];
               }
             }
-          } else if (payload.source === 'overflow') {
-            const idx = state.overflow.findIndex((item) => item.id === payload.itemId);
+          } else if (dragPayload.source === 'overflow') {
+            const idx = state.overflow.findIndex((item) => item.id === dragPayload.itemId);
             if (idx !== -1) {
               const [moved] = state.overflow.splice(idx, 1);
               if (state.blocks[key]) state.overflow.push(state.blocks[key]);
               state.blocks[key] = { templateId: moved.templateId, label: moved.label, duration: moved.duration };
             }
           } else {
-            state.blocks[key] = { templateId: payload.templateId, label: payload.label, duration: payload.duration };
+            state.blocks[key] = { templateId: dragPayload.templateId, label: dragPayload.label, duration: dragPayload.duration };
           }
 
-          state.dragPayload = null;
-          saveState(true);
+          dragPayload = null;
           renderAllPlanner();
+          persistState(true);
         });
       });
 
@@ -670,7 +714,7 @@
         const key = blockEl.dataset.blockKey;
         blockEl.addEventListener('dragstart', (e) => {
           const block = state.blocks[key];
-          state.dragPayload = { source: 'slot', fromKey: key, ...block };
+          dragPayload = { source: 'slot', fromKey: key, ...block };
           e.dataTransfer.setData('text/plain', key);
         });
       });
@@ -679,8 +723,8 @@
         btn.addEventListener('click', (e) => {
           e.stopPropagation();
           delete state.blocks[btn.dataset.removeKey];
-          saveState(true);
           renderWeeklyGrid();
+          persistState(true);
         });
       });
     }
@@ -708,15 +752,15 @@
       list.querySelectorAll('.overflow-chip').forEach((el) => {
         el.addEventListener('dragstart', () => {
           const item = state.overflow.find((x) => x.id === el.dataset.overflowId);
-          state.dragPayload = { source: 'overflow', itemId: item.id, ...item };
+          dragPayload = { source: 'overflow', itemId: item.id, ...item };
         });
       });
 
       list.querySelectorAll('[data-del-overflow]').forEach((btn) => {
         btn.addEventListener('click', () => {
           state.overflow = state.overflow.filter((x) => x.id !== btn.dataset.delOverflow);
-          saveState(true);
           renderOverflowTray();
+          persistState(true);
         });
       });
 
@@ -726,22 +770,21 @@
       tray.ondrop = (e) => {
         e.preventDefault();
         tray.classList.remove('drop-active');
-        const payload = state.dragPayload;
-        if (!payload) return;
+        if (!dragPayload) return;
 
-        if (payload.source === 'slot' && payload.fromKey) {
-          const block = state.blocks[payload.fromKey];
+        if (dragPayload.source === 'slot' && dragPayload.fromKey) {
+          const block = state.blocks[dragPayload.fromKey];
           if (block) {
             state.overflow.push({ id: `ov-${Date.now()}`, ...block });
-            delete state.blocks[payload.fromKey];
+            delete state.blocks[dragPayload.fromKey];
           }
-        } else if (payload.source === 'backlog') {
-          state.overflow.push({ id: `ov-${Date.now()}`, templateId: payload.templateId, label: payload.label, duration: payload.duration });
+        } else if (dragPayload.source === 'backlog') {
+          state.overflow.push({ id: `ov-${Date.now()}`, templateId: dragPayload.templateId, label: dragPayload.label, duration: dragPayload.duration });
         }
 
-        state.dragPayload = null;
-        saveState(true);
+        dragPayload = null;
         renderAllPlanner();
+        persistState(true);
       };
     }
 
@@ -802,9 +845,9 @@
           habit.done = !habit.done;
           habit.progress = habit.done ? habit.max : 0;
           if (habit.id === 'water') state.hydration.glasses = habit.progress;
-          saveState(true);
           renderHydration();
           renderHabits();
+          persistState(true);
         });
       });
 
@@ -816,9 +859,9 @@
           habit.progress = Math.min(habit.max, habit.progress + step);
           habit.done = habit.progress >= habit.max;
           if (habit.id === 'water') state.hydration.glasses = habit.progress;
-          saveState(true);
           renderHydration();
           renderHabits();
+          persistState(true);
         });
       });
     }
@@ -831,29 +874,63 @@
         .replace(/"/g, '&quot;');
     }
 
+    /* ---------------- REAL-TIME LISTENER ---------------- */
+    function startFirestoreListener() {
+      onSnapshot(
+        plannerDocRef,
+        (snapshot) => {
+          if (!snapshot.exists()) {
+            setSyncBadge('Live Sync', 'live');
+            persistState(false);
+            return;
+          }
+
+          const data = snapshot.data();
+          if (suppressNextRemote && data.updatedBy === CLIENT_ID) {
+            suppressNextRemote = false;
+            return;
+          }
+          suppressNextRemote = false;
+
+          if (data.state) {
+            state = normalizeState(data.state);
+            try {
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch {}
+            renderAll();
+            setSyncBadge('Live Sync', 'live');
+          }
+        },
+        (err) => {
+          console.warn('Firestore listener error:', err);
+          setSyncBadge('Offline Cache', 'offline');
+        }
+      );
+    }
+
     /* ---------------- EVENT WIRING ---------------- */
     function initEvents() {
       document.getElementById('pourGlassBtn').addEventListener('click', () => {
         state.hydration.glasses = Math.min(state.hydration.goal, state.hydration.glasses + 1);
-        saveState(true);
         renderHydration();
         renderHabits();
+        persistState(true);
       });
 
       document.getElementById('minusGlassBtn').addEventListener('click', () => {
         state.hydration.glasses = Math.max(0, state.hydration.glasses - 1);
-        saveState(true);
         renderHydration();
         renderHabits();
+        persistState(true);
       });
 
       document.querySelectorAll('.water-goal-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           state.hydration.goal = Number(btn.dataset.goal);
           state.hydration.glasses = Math.min(state.hydration.glasses, state.hydration.goal);
-          saveState(true);
           renderHydration();
           renderHabits();
+          persistState(true);
         });
       });
 
@@ -863,33 +940,31 @@
       document.getElementById('parseDumpBtn').addEventListener('click', () => {
         state.brainDumpText = dumpInput.value;
         state.parsed = parseBrainDump(dumpInput.value);
-        saveState(true);
         renderParsedCards();
+        persistState(true);
       });
 
       document.querySelector('.sample-dump').addEventListener('click', () => {
         dumpInput.value = 'gym 7am tomorrow, coffee $6, call mom sunday, read 12 pages, dentist friday 2pm, groceries $34';
         state.brainDumpText = dumpInput.value;
         state.parsed = parseBrainDump(dumpInput.value);
-        saveState(true);
         renderParsedCards();
+        persistState(true);
       });
 
       document.getElementById('clearDumpBtn').addEventListener('click', () => {
         dumpInput.value = '';
         state.brainDumpText = '';
         state.parsed = { calendar: [], todo: [], money: [], habits: [] };
-        saveState(true);
         renderParsedCards();
+        persistState(true);
       });
 
-      // Pin as Mac App Modal
       const pinModal = document.getElementById('pinModal');
       document.getElementById('pinAppBtn').addEventListener('click', () => pinModal.classList.remove('hidden'));
       document.getElementById('closePinModal').addEventListener('click', () => pinModal.classList.add('hidden'));
       document.getElementById('donePinModal').addEventListener('click', () => pinModal.classList.add('hidden'));
 
-      // Export JSON
       document.getElementById('exportJsonBtn').addEventListener('click', () => {
         const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
@@ -901,15 +976,11 @@
         triggerToast('Exported softhour-planner-2027.json');
       });
 
-      // Reset Demo
       document.getElementById('resetDemoBtn').addEventListener('click', () => {
         state = structuredClone(DEFAULT_STATE);
         dumpInput.value = state.brainDumpText;
-        saveState(true);
-        renderHydration();
-        renderParsedCards();
-        renderAllPlanner();
-        renderHabits();
+        renderAll();
+        persistState(true);
       });
 
       document.getElementById('toastClose').addEventListener('click', () => {
@@ -917,13 +988,10 @@
       });
     }
 
-    // Boot
     window.addEventListener('DOMContentLoaded', () => {
       initEvents();
-      renderHydration();
-      renderParsedCards();
-      renderAllPlanner();
-      renderHabits();
+      renderAll();
+      startFirestoreListener();
     });
   </script>
 </body>
